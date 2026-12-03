@@ -2,11 +2,9 @@ import shadowrocketConfig from '@server/assets/shadowrocket.conf'
 import Auth from '@server/router/middlewares/auth'
 import { getClashProxyConfig, getProviderList, getShadowrocketProxyConfig } from '@server/services/provider'
 import { Env } from '@server/types/data'
-import { HTTPError } from '@server/utils/utils'
+import { HTTPError, isContentfulStatusCode } from '@server/utils/utils'
 import { Hono as Router } from 'hono'
 import { HTTPException } from 'hono/http-exception'
-import type { ContentfulStatusCode } from 'hono/utils/http-status'
-import http from 'http'
 
 const router = new Router<Env>()
 
@@ -47,12 +45,10 @@ router.get('/proxy/:token', async (ctx) => {
     })
   } catch (err) {
     if (err instanceof HTTPError) {
-      if (![101, 204, 205, 304].includes(err.status) && http.STATUS_CODES[err.status]) {
-        throw new HTTPException(err.status as ContentfulStatusCode)
-      }
-      throw new HTTPException(500)
+      throw new HTTPException(isContentfulStatusCode(err.status) ? err.status : 500)
+    } else {
+      throw err
     }
-    throw err
   }
 })
 

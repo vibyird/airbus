@@ -3,26 +3,25 @@ log-level: info
 mixed-port: 7890
 ipv6: false
 # DNS
+hosts:
+  ${hosts-src}: ${hosts-dest}
 dns:
   enable: true
-  ipv6: false
+  listen: 0.0.0.0:7874
+  use-hosts: true
   default-nameserver:
     - 119.29.29.29
     - 223.5.5.5
   nameserver:
     - ${nameserver}
+  proxy-server-nameserver:
+    - 127.0.0.1:7874
 # 代理供应商
 proxy-providers:
   ${subscribeName}:
     type: http
     url: ${subscribeUrl}
-    path: ./Proxies/${subscribeName}.yaml
-    interval: 3600
     filter: '^(?!.*(?:(?i:Traffic)|(?i:Expire)|网址|流量|到期|重置))'
-proxies:
-  - name: 直连
-    type: direct
-    udp: true
 # 代理组
 default-group: &default-group
   type: select
@@ -87,146 +86,153 @@ proxy-groups:
   - name: 其它
     icon: ${assetsBaseUrl}/IconSet/Global.png
     <<: *region-group
-    filter: '^(?!.*(?:直连|港|🇭🇰|HK|(?i:Hong *Kong)|新加坡|🇸🇬|SG|(?i:Singapore)|日|🇯🇵|JP|(?i:Japan)|美|🇺🇲|US|(?i:United *States)))'
+    filter: '^(?!.*(?:港|🇭🇰|HK|(?i:Hong *Kong)|新加坡|🇸🇬|SG|(?i:Singapore)|日|🇯🇵|JP|(?i:Japan)|美|🇺🇲|US|(?i:United *States)))'
 # 规则供应商
 rule-providers:
-  Proxy:
+  # Private
+  private:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/ProxyLite/ProxyLite_No_Resolve.yaml
-    path: ./Rules/Proxy.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+  private_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
   # China
-  China:
-    type: http
-    behavior: classical
-    interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/China/China_No_Resolve.yaml
-    path: ./Rules/China.yaml
-  China_Domain:
+  cn:
     type: http
     behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/China/China_Domain.yaml
-    path: ./Rules/China_Domain.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+  cn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+  # Overseas
+  geolocation-!cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs
   # Microsoft
-  Microsoft:
-    type: http
-    behavior: classical
-    interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Microsoft/Microsoft_No_Resolve.yaml
-    path: ./Rules/Microsoft.yaml
-  # Apple
-  Apple:
-    type: http
-    behavior: classical
-    interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Apple/Apple_No_Resolve.yaml
-    path: ./Rules/Apple.yaml
-  Apple_Domain:
+  microsoft:
     type: http
     behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Apple/Apple_Domain.yaml
-    path: ./Rules/Apple_Domain.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
+  github:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
+  # Apple
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs
   # Google
-  Google:
+  google:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Google/Google_No_Resolve.yaml
-    path: ./Rules/Google.yaml
-  # YouTube
-  YouTube:
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
+  google_ip:
     type: http
-    behavior: classical
+    behavior: ipcidr
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/YouTube/YouTube_No_Resolve.yaml
-    path: ./Rules/YouTube.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
   # TikTok
-  TikTok:
+  tiktok:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/TikTok/TikTok_No_Resolve.yaml
-    path: ./Rules/TikTok.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs
   # Netflix
-  Netflix:
+  netflix:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Netflix/Netflix_Classical_No_Resolve.yaml
-    path: ./Rules/Netflix.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs
+  netflix_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs
   # Unity
-  Unity:
+  unity:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Unity/Unity_No_Resolve.yaml
-    path: ./Rules/Unity.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/unity.mrs
   # AI
-  OpenAI:
+  openai:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/OpenAI/OpenAI_No_Resolve.yaml
-    path: ./Rules/OpenAI.yaml
-  Claude:
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs
+  anthropic:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Claude/Claude_No_Resolve.yaml
-    path: ./Rules/Claude.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.mrs
   # Meta
-  Facebook:
+  meta:
     type: http
-    behavior: classical
+    behavior: domain
+    format: mrs
     interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Facebook/Facebook_No_Resolve.yaml
-    path: ./Rules/Facebook.yaml
-  Instagram:
-    type: http
-    behavior: classical
-    interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Instagram/Instagram_No_Resolve.yaml
-    path: ./Rules/Instagram.yaml
-  Whatsapp:
-    type: http
-    behavior: classical
-    interval: 86400
-    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script/rule/Clash/Whatsapp/Whatsapp_No_Resolve.yaml
-    path: ./Rules/Whatsapp.yaml
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meta.mrs
 # 规则
 rules:
-  - DOMAIN,fastly.jsdelivr.net,DIRECT
   - DOMAIN-SUFFIX,${directDomain},DIRECT
   # TikTok
-  - RULE-SET,TikTok,TikTok
+  - RULE-SET,tiktok,TikTok
   # Netflix
-  - RULE-SET,Netflix,Netflix
-  # AI
-  - RULE-SET,OpenAI,AI
-  - RULE-SET,Claude,AI
+  - RULE-SET,netflix,Netflix
   # Unity
-  - RULE-SET,Unity,Unity
+  - RULE-SET,unity,Unity
+  # AI
+  - RULE-SET,openai,AI
+  - RULE-SET,anthropic,AI
   # Meta
-  - RULE-SET,Facebook,Meta
-  - RULE-SET,Instagram,Meta
-  - RULE-SET,Whatsapp,Meta
+  - RULE-SET,meta,Meta
   # Microsoft
-  - RULE-SET,Microsoft,DIRECT
+  - RULE-SET,github,Proxy
+  - RULE-SET,microsoft,DIRECT
   # Apple
-  - RULE-SET,Apple,DIRECT
-  - RULE-SET,Apple_Domain,DIRECT
+  - RULE-SET,apple,DIRECT
   # Google
-  - RULE-SET,YouTube,Google
-  - RULE-SET,Google,Google
+  - RULE-SET,google,Google
   # Others
-  - RULE-SET,China,DIRECT
-  - RULE-SET,China_Domain,DIRECT
-  - RULE-SET,Proxy,Proxy
-  # Private
-  - GEOIP,private,DIRECT,no-resolve
+  - RULE-SET,private,DIRECT
+  - RULE-SET,cn,DIRECT
+  - RULE-SET,geolocation-!cn,Proxy
+
+  # Netflix
+  - RULE-SET,netflix_ip,Netflix
+  # Google
+  - RULE-SET,google_ip,Google
   # Others
-  - GEOIP,CN,DIRECT
+  - RULE-SET,private_ip,DIRECT
+  - RULE-SET,cn_ip,DIRECT
   - MATCH,Proxy

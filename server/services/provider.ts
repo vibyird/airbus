@@ -1,11 +1,12 @@
 import clashConfig from '@server/assets/clash.yaml'
-import { HTTPError } from '@server/utils/utils'
+import { HTTPError, parseMap } from '@server/utils/utils'
 import { env } from 'cloudflare:workers'
 import yaml from 'js-yaml'
 
 interface ClashConfig {
   proxies: {
     name: string
+    server: string
   }[]
 }
 
@@ -13,6 +14,7 @@ interface ProviderRecord {
   token: string
   name: string
   subscribe_uri: string
+  hosts: string
   nameservers: string
   direct_domains: string
   exclude_regex: string
@@ -20,38 +22,46 @@ interface ProviderRecord {
 
 interface Provider {
   name: string
-  realName: string
   token: string
   subscribeUrl: string
-  nameservers: string[]
-  directDomains: string[]
-  excludeRegex: RegExp | null
+  hosts?: Map<string, string>
+  nameservers?: string[]
+  directDomains?: string[]
+  excludeRegex?: RegExp
+}
+
+function parseProvider(record: ProviderRecord): Provider {
+  return {
+    name: record.name,
+    token: record.token,
+    subscribeUrl: record.subscribe_uri,
+    hosts: record.hosts ? parseMap(record.hosts) : undefined,
+    nameservers: record.nameservers
+      ? record.nameservers
+          .split(',')
+          .map((nameserver) => nameserver.trim())
+          .filter(Boolean)
+      : undefined,
+    directDomains: record.direct_domains
+      ? record.direct_domains
+          .split(',')
+          .map((domain) => domain.trim())
+          .filter(Boolean)
+      : undefined,
+    excludeRegex: record.exclude_regex ? new RegExp(record.exclude_regex) : undefined,
+  }
 }
 
 export async function getProviderList(uid: number): Promise<Provider[]> {
   const session = env.DB.withSession()
-  const { results } = await session
+  const { results: providers } = await session
     .prepare('SELECT * FROM [providers] WHERE uid = ? and name != ""')
     .bind(uid)
     .all<ProviderRecord>()
-  if (!results.length) {
+  if (!providers.length) {
     return []
   }
-  return results.map((result) => ({
-    name: result.name,
-    realName: '',
-    token: result.token,
-    subscribeUrl: result.subscribe_uri,
-    nameservers: result.nameservers
-      .split(',')
-      .map((nameserver) => nameserver.trim())
-      .filter(Boolean),
-    directDomains: result.direct_domains
-      .split(',')
-      .map((domain) => domain.trim())
-      .filter(Boolean),
-    excludeRegex: result.exclude_regex ? new RegExp(result.exclude_regex) : null,
-  }))
+  return providers.map((provider) => parseProvider(provider))
 }
 
 export async function getClashConfig(
@@ -63,55 +73,68 @@ export async function getClashConfig(
     return null
   }
 
-  const { name: fileName, realName: subscribeName, token: providerToken, subscribeUrl } = provider
+  const { filename, name: subscribeName, token: subscribeToken, subscribeUrl } = provider
 
-  if (!fileName || !subscribeName || !providerToken || !subscribeUrl) {
+  if (!filename || !subscribeName || !subscribeToken || !subscribeUrl) {
     return null
   }
 
-  const nameservers = []
-
-  if (provider.nameservers.length) {
-    nameservers.push(...provider.nameservers)
+  const hosts: [string, string][] = []
+  if (provider.hosts && provider.hosts.size) {
+    for (const [key, value] of provider.hosts) {
+      hosts.push([key, value])
+    }
   } else {
-    nameservers.push(...['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'])
+    hosts.push(['localhost', '127.0.0.1'])
   }
 
-  const directDomains = []
-  if (process.env.DIRECT_DOMAINS) {
-    directDomains.push(
-      ...process.env.DIRECT_DOMAINS.split(',')
-        .map((domain) => domain.trim())
-        .filter(Boolean),
-    )
+  const nameservers: string[] = []
+  if (provider.nameservers && provider.nameservers.length) {
+    for (const nameserver of provider.nameservers) {
+      nameservers.push(nameserver)
+    }
+  } else {
+    nameservers.push('https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query')
   }
-  directDomains.push(...provider.directDomains)
+
+  const directDomains: string[] = []
+  if (process.env.DIRECT_DOMAINS) {
+    for (const domain of process.env.DIRECT_DOMAINS.split(',')
+      .map((domain) => domain.trim())
+      .filter(Boolean)) {
+      directDomains.push(domain)
+    }
+  }
+  if (provider.directDomains) {
+    for (const domain of provider.directDomains) {
+      directDomains.push(domain)
+    }
+  }
 
   const headers = new Headers()
-  headers.set('Content-Disposition', `attachment; filename=${fileName}.yaml`)
+  headers.set('Content-Disposition', `attachment; filename=${filename}.yaml`)
   headers.set('Content-Type', 'application/x-yaml; charset=UTF-8')
 
   const body = clashConfig
     .replace(
-      /([^\r\n]*)\$\{nameserver\}([^\r\n]*)(\r?\n)/m,
-      nameservers.map((nameserver) => `$1${nameserver}$2$3`).join(''),
+      /([^\r\n]*)\$\{hosts-src\}:(\s+)\$\{hosts-dest\}([^\r\n]*)(\r?\n)/m,
+      hosts.map(([key, value]) => `$1${key}:$2${value}$3$4`).join(''),
     )
-    .replace(/\${subscribeName}/g, subscribeName)
+    .replace(/([^\r\n]*)\$\{nameserver\}([^\r\n]*)(\r?\n)/m, nameservers.map((value) => `$1${value}$2$3`).join(''))
+    .replace(/\$\{subscribeName\}/g, subscribeName)
     .replace(
-      /\${subscribeUrl}/g,
-      /^proxy\+/.test(subscribeUrl) ? `${baseUrl}/api/provider/proxy/${providerToken}` : subscribeUrl,
+      /\$\{subscribeUrl\}/g,
+      /^proxy\+/.test(subscribeUrl) ? `${baseUrl}/api/provider/proxy/${subscribeToken}` : subscribeUrl,
     )
-    .replace(/\${assetsBaseUrl}/g, process.env.ASSETS_BASE_URL || baseUrl)
-    .replace(
-      /([^\r\n]*)\$\{directDomain\}([^\r\n]*)(\r?\n)/m,
-      directDomains.map((directDomain) => `$1${directDomain}$2$3`).join(''),
-    )
+    .replace(/\$\{assetsBaseUrl\}/g, process.env.ASSETS_BASE_URL ?? baseUrl)
+    .replace(/([^\r\n]*)\$\{directDomain\}([^\r\n]*)(\r?\n)/m, directDomains.map((value) => `$1${value}$2$3`).join(''))
 
   return {
     headers,
     body,
   }
 }
+
 export async function getClashProxyConfig(
   token: string,
   userAgent: string,
@@ -143,6 +166,11 @@ export async function getClashProxyConfig(
     .filter((proxy) => (excludeRegex ? !excludeRegex.test(proxy.name) : true))
     .map((proxy) => {
       proxy.name = proxy.name.replace('🇹🇼', '🇨🇳')
+      if (provider.hosts) {
+        for (const [src, dest] of provider.hosts) {
+          proxy.server = proxy.server.replace(src, dest)
+        }
+      }
       return proxy
     })
 
@@ -236,13 +264,13 @@ export async function getShadowrocketProxyConfig(
   }
 }
 
-export async function findProvider(token: string): Promise<Provider | null> {
+export async function findProvider(token: string): Promise<(Provider & { filename: string }) | null> {
   const session = env.DB.withSession()
   let provider = await session.prepare('SELECT * FROM [providers] WHERE token = ?').bind(token).first<ProviderRecord>()
   if (!provider) {
     return null
   }
-  const name = provider.name
+  const filename = provider.name
   while (/^urn:airbus:/.test(provider.subscribe_uri)) {
     token = provider.subscribe_uri.replace(/^urn:airbus:/, '')
     provider = await session.prepare('SELECT * FROM [providers] WHERE token = ?').bind(token).first<ProviderRecord>()
@@ -251,18 +279,7 @@ export async function findProvider(token: string): Promise<Provider | null> {
     }
   }
   return {
-    name,
-    realName: provider.name,
-    token: provider.token,
-    subscribeUrl: provider.subscribe_uri,
-    nameservers: provider.nameservers
-      .split(',')
-      .map((nameserver) => nameserver.trim())
-      .filter(Boolean),
-    directDomains: provider.direct_domains
-      .split(',')
-      .map((domain) => domain.trim())
-      .filter(Boolean),
-    excludeRegex: provider.exclude_regex ? new RegExp(provider.exclude_regex) : null,
+    filename,
+    ...parseProvider(provider),
   }
 }

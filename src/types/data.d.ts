@@ -4,11 +4,12 @@ export interface User {
   email: string
 }
 
-export interface Provider {
+interface Provider {
   name: string
-  realName: string
   token: string
   subscribeUrl: string
-  directDomains: string[]
-  excludeRegex: RegExp | null
+  hosts?: Map<string, string>
+  nameservers?: string[]
+  directDomains?: string[]
+  excludeRegex?: RegExp
 }

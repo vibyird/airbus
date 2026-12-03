@@ -28,8 +28,8 @@ router.get('/:token', async (ctx) => {
       return ctx.notFound()
     }
 
-    const { token: providerToken } = provider
-    return ctx.redirect(`${baseUrl}/api/provider/proxy/${providerToken}`)
+    const { token: subscribeToken } = provider
+    return ctx.redirect(`${baseUrl}/api/provider/proxy/${subscribeToken}`)
   }
   return ctx.notFound()
 })
