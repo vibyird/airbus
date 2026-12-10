@@ -1,7 +1,6 @@
 import type { SessionRecord, User, UserRecord } from '@server/types/data'
 import { compareHashAndPassword, generateHashFromPassword } from '@server/utils/password'
 import { env } from 'cloudflare:workers'
-import crypto from 'crypto'
 
 export async function authenticateUser(email: string, password: string): Promise<User | null> {
   const session = env.DB.withSession()
@@ -22,7 +21,7 @@ export async function authenticateUser(email: string, password: string): Promise
 
 export async function createSession(uid: number): Promise<{ token: string; expires: Date }> {
   const session = env.DB.withSession()
-  const token = crypto.randomBytes(24).toString('base64url')
+  const token = crypto.randomUUID()
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000) // 设置过期时间为 1 天后
   await session
     .prepare('INSERT INTO [sessions] (token, uid, expires) VALUES (?, ?, ?)')

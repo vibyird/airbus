@@ -1,4 +1,4 @@
-import crypto, { getHashes } from 'crypto'
+import crypto, { getHashes } from 'node:crypto'
 
 export async function generateHashFromPassword(
   password: string,

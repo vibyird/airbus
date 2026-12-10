@@ -1,6 +1,6 @@
 import { Hono as Router } from 'hono'
 import { HTTPException } from 'hono/http-exception'
-import http from 'http'
+import http from 'node:http'
 import provider from './routes/provider'
 import subscribe from './routes/subscribe'
 import user from './routes/user'
