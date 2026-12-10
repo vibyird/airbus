@@ -5,9 +5,7 @@
 
 .gitignore
 .prettierignore
-.vercelignore
 
 LICENSE
 
 .nvmrc
-worker-configuration.d.ts

@@ -6,15 +6,16 @@ async function executeDailyTasks(): Promise<void> {
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return router.fetch(request, env, ctx)
+  async fetch(request, env, ctx) {
+    const response = await router.fetch(request, env, ctx)
+    return response
   },
 
-  async scheduled(controller: ScheduledController): Promise<void> {
+  async scheduled(controller) {
     switch (controller.cron) {
       case '0 0 * * *':
         await executeDailyTasks()
         break
     }
   },
-}
+} satisfies ExportedHandler<Env>

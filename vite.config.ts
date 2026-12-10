@@ -1,17 +1,21 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
 import vue from '@vitejs/plugin-vue'
+import path from 'node:path'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import vuetify from 'vite-plugin-vuetify'
 
-function string() {
+function string(extensions: string[]): Plugin {
   return {
     name: 'string-plugin',
-    transform(code: string, id: string) {
-      if (id.endsWith('.yaml') || id.endsWith('.conf')) {
-        return {
-          code: `export default ${JSON.stringify(code)};`,
-          map: { mappings: '' },
+    transform(code, id) {
+      for (const extension of extensions) {
+        if (id.endsWith(extension)) {
+          return {
+            code: `export default ${JSON.stringify(code)};`,
+            map: { mappings: '' },
+          }
         }
       }
     },
@@ -20,7 +24,13 @@ function string() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vuetify(), vueDevTools(), string(), cloudflare()],
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, 'src'),
+      '@server': path.resolve(import.meta.dirname, 'server'),
+    },
+  },
+  plugins: [vue(), vuetify(), vueDevTools(), string(['.yaml', '.conf']), cloudflare()],
   build: {
     cssMinify: 'esbuild',
   },
