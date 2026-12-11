@@ -22,7 +22,6 @@ export default defineConfig(() => {
     workersDev: false,
     env: {
       ASSETS_BASE_URL: bindings.text('https://assets.medowo.net'),
-      DIRECT_DOMAINS: bindings.text('medowo.net'),
       DB: bindings.d1({
         id: '2a28bd4b-f320-4f81-91ab-3cca39c562fc',
         name: 'airbus',
