@@ -119,7 +119,6 @@ export async function getClashConfig(
       /\$\{subscribeUrl\}/g,
       /^proxy\+/.test(subscribeUrl) ? `${baseUrl}/api/provider/proxy/${subscribeToken}` : subscribeUrl,
     )
-    .replace(/\$\{assetsBaseUrl\}/g, env.ASSETS_BASE_URL ?? baseUrl)
     .replace(/([^\r\n]*)\$\{directDomain\}([^\r\n]*)(\r?\n)/m, directDomains.map((value) => `$1${value}$2$3`).join(''))
 
   return {

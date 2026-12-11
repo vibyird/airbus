@@ -45,46 +45,46 @@ region-group: &region-group
   include-all: true
 proxy-groups:
   - name: Proxy
-    icon: ${assetsBaseUrl}/IconSet/Proxy.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Proxy.png
     <<: *default-group
   # Service Groups
   - name: TikTok
-    icon: ${assetsBaseUrl}/IconSet/TikTok.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/TikTok.png
     <<: *service-group
   - name: Netflix
-    icon: ${assetsBaseUrl}/IconSet/Netflix.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Netflix.png
     <<: *service-group
   - name: Unity
-    icon: ${assetsBaseUrl}/IconSet/Unity.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Unity.png
     <<: *service-group
   - name: AI
-    icon: ${assetsBaseUrl}/IconSet/AI.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/AI.png
     <<: *service-group
   - name: Meta
-    icon: ${assetsBaseUrl}/IconSet/Meta.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Meta.png
     <<: *service-group
   - name: Google
-    icon: ${assetsBaseUrl}/IconSet/Google.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Google.png
     <<: *service-group
   # Region Groups
   - name: 香港
-    icon: ${assetsBaseUrl}/IconSet/Hong_Kong.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Hong_Kong.png
     <<: *region-group
     filter: '港|🇭🇰|HK|(?i:Hong *Kong)'
   - name: 新加坡
-    icon: ${assetsBaseUrl}/IconSet/Singapore.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Singapore.png
     <<: *region-group
     filter: '新加坡|🇸🇬|SG|(?i:Singapore)'
   - name: 日本
-    icon: ${assetsBaseUrl}/IconSet/Japan.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Japan.png
     <<: *region-group
     filter: '日|🇯🇵|JP|(?i:Japan)'
   - name: 美国
-    icon: ${assetsBaseUrl}/IconSet/United_States.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/United_States.png
     <<: *region-group
     filter: '美|🇺🇲|US|(?i:United *States)'
   - name: 其它
-    icon: ${assetsBaseUrl}/IconSet/Global.png
+    icon: https://cdn.jsdelivr.net/gh/vibyird/airbus@static/IconSet/Global.png
     <<: *region-group
     filter: '^(?!.*(?:港|🇭🇰|HK|(?i:Hong *Kong)|新加坡|🇸🇬|SG|(?i:Singapore)|日|🇯🇵|JP|(?i:Japan)|美|🇺🇲|US|(?i:United *States)))'
 # 规则供应商
