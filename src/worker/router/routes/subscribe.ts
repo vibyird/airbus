@@ -1,4 +1,4 @@
-import { findProvider, getClashConfig } from '@server/services/provider'
+import { findProvider, getClashConfig } from '@/worker/services/provider'
 import { Hono as Router } from 'hono'
 
 const router = new Router()

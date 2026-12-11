@@ -1,10 +1,10 @@
 {
   "extends": "./tsconfig.node.json",
-  "include": ["cloudflare.config.ts", ".cloudflare/types", "server"],
+  "include": ["cloudflare.config.ts", ".cloudflare/types", "src/worker"],
   "compilerOptions": {
     // Path mapping for cleaner imports.
     "paths": {
-      "@server/*": ["./server/*"]
+      "@/*": ["./src/*"]
     },
 
     // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.

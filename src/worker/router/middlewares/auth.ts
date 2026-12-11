@@ -1,5 +1,5 @@
-import { findUserByToken } from '@server/services/user'
-import type { Env } from '@server/types/data'
+import { findUserByToken } from '@/worker/services/user'
+import type { Env } from '@/worker/types/data'
 import { getCookie } from 'hono/cookie'
 import { createMiddleware } from 'hono/factory'
 import { HTTPException } from 'hono/http-exception'

@@ -1,5 +1,5 @@
-import type { SessionRecord, User, UserRecord } from '@server/types/data'
-import { compareHashAndPassword, generateHashFromPassword } from '@server/utils/password'
+import type { SessionRecord, User, UserRecord } from '@/worker/types/data'
+import { compareHashAndPassword, generateHashFromPassword } from '@/worker/utils/password'
 import { env } from 'cloudflare:workers'
 
 export async function authenticateUser(email: string, password: string): Promise<User | null> {

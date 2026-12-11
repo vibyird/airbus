@@ -1,5 +1,5 @@
-import clashConfig from '@server/assets/clash.yaml'
-import { HTTPError, parseMap } from '@server/utils/utils'
+import clashConfig from '@/worker/assets/clash.yaml'
+import { HTTPError, parseMap } from '@/worker/utils/utils'
 import { env } from 'cloudflare:workers'
 import yaml from 'js-yaml'
 

@@ -1,5 +1,5 @@
-import router from '@server/router/index'
-import { cleanUserSession } from '@server/services/user'
+import router from '@/worker/router/index'
+import { cleanUserSession } from '@/worker/services/user'
 
 async function executeDailyTasks(): Promise<void> {
   await cleanUserSession()

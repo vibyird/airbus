@@ -1,4 +1,4 @@
-import * as entrypoint from '@server/index' with { type: 'cf-worker' }
+import * as entrypoint from '@/worker' with { type: 'cf-worker' }
 import { bindings, defineConfig, defineWorker, triggers } from 'cf/config'
 
 export default defineConfig(() => {
