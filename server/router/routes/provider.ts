@@ -62,10 +62,4 @@ router.get('/config/:filename', async (ctx) => {
   return ctx.notFound()
 })
 
-router.get('/rule/:path{.+}', async (ctx) => {
-  const path = ctx.req.param('path')
-
-  return await fetch(`https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/${path}`)
-})
-
 export default router
