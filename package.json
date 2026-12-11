@@ -7,9 +7,9 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
+    "check": "cf workers types && vue-tsc --build",
     "lint": "prettier --check . && eslint .",
-    "format": "prettier --write .",
-    "typecheck": "cf workers types && vue-tsc --build"
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

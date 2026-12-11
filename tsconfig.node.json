@@ -8,8 +8,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
 
-    // Include Node.js types and avoid accidentally including other `@types/*` packages.
-    "types": ["node"],
+    // Require `import type` for type-only imports; emit imports/exports exactly as written.
+    "verbatimModuleSyntax": true,
 
     // Disable emitting output during `vue-tsc --build`, which is used for type-checking only.
     "noEmit": true,

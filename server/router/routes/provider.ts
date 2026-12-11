@@ -1,7 +1,7 @@
 import shadowrocketConfig from '@server/assets/shadowrocket.conf'
 import Auth from '@server/router/middlewares/auth'
 import { getClashProxyConfig, getProviderList, getShadowrocketProxyConfig } from '@server/services/provider'
-import { Env } from '@server/types/data'
+import type { Env } from '@server/types/data'
 import { HTTPError, isContentfulStatusCode } from '@server/utils/utils'
 import { Hono as Router } from 'hono'
 import { HTTPException } from 'hono/http-exception'
