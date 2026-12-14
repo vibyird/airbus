@@ -1,4 +1,5 @@
 import clashConfig from '@/worker/assets/clash.yaml'
+import type { Provider, ProviderRecord } from '@/worker/types/data'
 import { HTTPError, parseMap } from '@/worker/utils/utils'
 import { env } from 'cloudflare:workers'
 import yaml from 'js-yaml'
@@ -8,26 +9,6 @@ interface ClashConfig {
     name: string
     server: string
   }[]
-}
-
-interface ProviderRecord {
-  token: string
-  name: string
-  subscribe_uri: string
-  hosts: string
-  nameservers: string
-  direct_domains: string
-  exclude_regex: string
-}
-
-interface Provider {
-  name: string
-  token: string
-  subscribeUrl: string
-  hosts?: Map<string, string>
-  nameservers?: string[]
-  directDomains?: string[]
-  excludeRegex?: RegExp
 }
 
 function parseProvider(record: ProviderRecord): Provider {

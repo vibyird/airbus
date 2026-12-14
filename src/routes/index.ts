@@ -29,4 +29,4 @@ export default [
     path: '/:paths(.*)*',
     component: () => import('@/views/site/NotFound.vue'),
   },
-] as RouteRecordRaw[]
+] satisfies RouteRecordRaw[]
