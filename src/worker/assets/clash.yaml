@@ -204,6 +204,9 @@ rule-providers:
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meta.mrs
 # 规则
 rules:
+  # QUIC
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  # provider direct domains
   - DOMAIN-SUFFIX,${directDomain},DIRECT
   # TikTok
   - RULE-SET,tiktok,TikTok
